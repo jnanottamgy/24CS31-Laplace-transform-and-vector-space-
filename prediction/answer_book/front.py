@@ -1,6 +1,9 @@
 from core import T, D, m, mat_html, frac_html
 
 def build(H):
+    intro(H); part_a(H); part_b(H)
+
+def intro(H):
     w = H.append
     # ------------------------------------------------------------------ cover
     w('<div class="u0">')
@@ -76,6 +79,8 @@ right and shown. <b>Always write the formula you are using before you use it.</b
 a mark.</p>"""))
     w('</div>')
 
+def part_a(H):
+    w = H.append
     # ================================================================== PART A: CALCULUS FROM ZERO
     w('<div class="brk"></div><div class="u0"><div class="sec">Part A &mdash; Calculus from zero (only what this exam needs)</div>')
     w(T("""<p>You do not need a calculus course. You need about <b>a dozen facts</b>, and this part gives you exactly
@@ -196,6 +201,8 @@ Put $s = 2$: $8 = 3A$, so $A = frac{8}{3}$. &nbsp; Put $s = -1$: $-1 = -3B$, so 
 <p>Then each piece inverts from the table: $L^{-1}{frac{1}{s-a}} = e^{at}$.</p></div>"""))
     w('</div>')
 
+def part_b(H):
+    w = H.append
     # ================================================================== PART B: MATRIX TOOLKIT
     w('<div class="brk"></div><div class="u0"><div class="sec">Part B &mdash; The matrix toolkit from zero</div>')
     w(T("""<p>Units III, IV and V use only these eight skills. Get them solid and those 60 marks are within reach.</p>"""))
