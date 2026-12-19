@@ -10,6 +10,8 @@ Batch 2024, Academic Year 2025–2026.
 |---|---|
 | [`SYLLABUS.md`](SYLLABUS.md) | Structured reference for 24CS31 — units, COs, assessment split, books, resource links |
 | [`syllabus/`](syllabus/) | Official curriculum PDF (CSE III & IV semester, Batch 2024) |
+| [`prediction/24CS31_Answer_Book.pdf`](prediction/24CS31_Answer_Book.pdf) | **Answer book** — 159 pages: every question in the prediction sheet (all 36 cards plus their past-paper variants, 96 questions), unit-wise and tier-wise, each with unit, section and marks, a step-marking scheme, a full worked answer, and a green/amber/red flag for how much calculus it needs. Opens with a calculus-from-zero primer and a matrix toolkit |
+| [`prediction/answer_book/`](prediction/answer_book/) | Generator for the answer book: `python3 prediction/answer_book/build.py` (HTML → PDF via headless Chromium) |
 | [`prediction/24CS31_Worked_Solutions.pdf`](prediction/24CS31_Worked_Solutions.pdf) | **Worked solutions** — all 16 predicted questions solved step by step, with the formulas used, why each method works, a verification, and the common mistakes |
 | [`prediction/24CS31_3Hour_Plan_SIMPLE.pdf`](prediction/24CS31_3Hour_Plan_SIMPLE.pdf) | **3-hour plan, plain version** — the study order, then one page per unit: which question to answer and how to do each part |
 | [`prediction/24CS31_3Hour_HailMary.pdf`](prediction/24CS31_3Hour_HailMary.pdf) | **3-hour triage sheet** — 12 steps greedy-ordered by worst-case marks per minute, calculus cut except verbatim repeats, with worked answers |

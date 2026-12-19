@@ -416,14 +416,14 @@ def _s4():
      ("Differentiate both sides with respect to <i>s</i> and move the derivative inside.",
       f'<div class="eq">{F("<i>dF</i>","<i>ds</i>")} = {F("<i>d</i>","<i>ds</i>")}{INT}<sub>0</sub><sup>{inf}</sup>'
       f'<i>e</i><sup>&minus;<i>st</i></sup><i>f</i>(<i>t</i>)&thinsp;<i>dt</i> = {INT}<sub>0</sub><sup>{inf}</sup>'
-      f'{F("&#8706;","&#8706;<i>s</i>")}\[e<sup>&minus;<i>st</i></sup>\]<i>f</i>(<i>t</i>)&thinsp;<i>dt</i></div>'
+      f'{F("&#8706;","&#8706;<i>s</i>")}[e<sup>&minus;<i>st</i></sup>]<i>f</i>(<i>t</i>)&thinsp;<i>dt</i></div>'
       "This step is Leibniz&rsquo;s rule. <b>Say the name</b> &mdash; examiners look for it."),
      ("Do the inner differentiation.",
       f'<div class="eq">{F("&#8706;","&#8706;<i>s</i>")}(<i>e</i><sup>&minus;<i>st</i></sup>) = &minus;<i>t e</i><sup>&minus;<i>st</i></sup></div>'
       "so"
       f'<div class="eq">{F("<i>dF</i>","<i>ds</i>")} = {INT}<sub>0</sub><sup>{inf}</sup>(&minus;<i>t</i>)<i>e</i><sup>&minus;<i>st</i></sup>'
       f'<i>f</i>(<i>t</i>)&thinsp;<i>dt</i> = &minus;{INT}<sub>0</sub><sup>{inf}</sup><i>e</i><sup>&minus;<i>st</i></sup>'
-      f'\[t f(t)\]&thinsp;<i>dt</i></div>'),
+      f'[t f(t)]&thinsp;<i>dt</i></div>'),
      ("Recognise the integral on the right &mdash; it <i>is</i> a Laplace transform.",
       f'<div class="eq">{F("<i>dF</i>","<i>ds</i>")} = &minus;<i>L</i>{{<i>t f</i>(<i>t</i>)}} '
       f'&nbsp;&nbsp;&rarr;&nbsp;&nbsp; <i>L</i>{{<i>t f</i>(<i>t</i>)}} = &minus;{F("<i>dF</i>","<i>ds</i>")} '
@@ -440,8 +440,8 @@ def _s4():
       f'<i>t<sup>n</sup>f</i>(<i>t</i>)<i>dt</i> = &minus;{INT}<sub>0</sub><sup>{inf}</sup><i>e</i><sup>&minus;<i>st</i></sup>'
       f'<i>t</i><sup><i>n</i>+1</sup><i>f</i>(<i>t</i>)<i>dt</i> = &minus;<i>L</i>{{<i>t</i><sup><i>n</i>+1</sup><i>f</i>(<i>t</i>)}}</div>'
       "<b>Right side:</b>"
-      f'<div class="eq">{F("<i>d</i>","<i>ds</i>")}\[(&minus;1)<sup><i>n</i></sup>'
-      f'{F("<i>d<sup>n</sup>F</i>","<i>ds<sup>n</sup></i>")}\] = (&minus;1)<sup><i>n</i></sup>'
+      f'<div class="eq">{F("<i>d</i>","<i>ds</i>")}[(&minus;1)<sup><i>n</i></sup>'
+      f'{F("<i>d<sup>n</sup>F</i>","<i>ds<sup>n</sup></i>")}] = (&minus;1)<sup><i>n</i></sup>'
       f'{F("<i>d</i><sup><i>n</i>+1</sup><i>F</i>","<i>ds</i><sup><i>n</i>+1</sup>")}</div>'),
      ("Equate and tidy.",
       f'<div class="eq">&minus;<i>L</i>{{<i>t</i><sup><i>n</i>+1</sup><i>f</i>(<i>t</i>)}} = (&minus;1)<sup><i>n</i></sup>'
@@ -514,7 +514,7 @@ def _s5():
      ("Transform it.",
       f'<div class="eq"><i>G</i>(<i>s</i>) = <i>L</i>{{4 &minus; {tau}<sup>2</sup>}} = {F("4","<i>s</i>")} &minus; {F("2","<i>s</i><sup>3</sup>")}</div>'
       "Apply the second shifting theorem &mdash; multiply by <i>e</i><sup>&minus;2<i>s</i></sup>:"
-      f'<div class="eq"><i>e</i><sup>&minus;2<i>s</i></sup>\({F("4","<i>s</i>")} &minus; {F("2","<i>s</i><sup>3</sup>")}\)</div>'),
+      f'<div class="eq"><i>e</i><sup>&minus;2<i>s</i></sup>({F("4","<i>s</i>")} &minus; {F("2","<i>s</i><sup>3</sup>")})</div>'),
      ("Rewrite the third bracket in terms of (<i>t</i> &minus; 4).",
       f"Substitute <i>t</i> = {tau} + 4:"
       f'<div class="eq">8 &minus; 4<i>t</i> = 8 &minus; 4({tau}+4) = 8 &minus; 4{tau} &minus; 16 = <b>&minus;8 &minus; 4{tau}</b></div>'
@@ -522,11 +522,11 @@ def _s5():
      ("Transform it.",
       f'<div class="eq"><i>G</i>(<i>s</i>) = &minus;{F("8","<i>s</i>")} &minus; {F("4","<i>s</i><sup>2</sup>")}</div>'
       "Multiply by <i>e</i><sup>&minus;4<i>s</i></sup>:"
-      f'<div class="eq"><i>e</i><sup>&minus;4<i>s</i></sup>\(&minus;{F("8","<i>s</i>")} &minus; {F("4","<i>s</i><sup>2</sup>")}\)</div>'),
+      f'<div class="eq"><i>e</i><sup>&minus;4<i>s</i></sup>(&minus;{F("8","<i>s</i>")} &minus; {F("4","<i>s</i><sup>2</sup>")})</div>'),
      ("Add the three pieces.",
       f'<div class="eq"><b><i>L</i>{{<i>f</i>(<i>t</i>)}} = {F("2","<i>s</i><sup>3</sup>")} '
-      f'+ <i>e</i><sup>&minus;2<i>s</i></sup>\({F("4","<i>s</i>")} &minus; {F("2","<i>s</i><sup>3</sup>")}\) '
-      f'+ <i>e</i><sup>&minus;4<i>s</i></sup>\(&minus;{F("8","<i>s</i>")} &minus; {F("4","<i>s</i><sup>2</sup>")}\)</b></div>')])
+      f'+ <i>e</i><sup>&minus;2<i>s</i></sup>({F("4","<i>s</i>")} &minus; {F("2","<i>s</i><sup>3</sup>")}) '
+      f'+ <i>e</i><sup>&minus;4<i>s</i></sup>(&minus;{F("8","<i>s</i>")} &minus; {F("4","<i>s</i><sup>2</sup>")})</b></div>')])
     blk("Check your answer","chk",
      "Two quick checks.<br><br>"
      "<b>1. The switch check in step 1.</b> Put a value of <i>t</i> in each interval into your Heaviside expression and "
@@ -1070,7 +1070,9 @@ def _s13():
      """<b>Positive-definiteness appeared in all four papers, three different ways.</b>
     <ul><li><b>The 3&times;3 solved here</b> &mdash; Apr&nbsp;23 and Mar&nbsp;24. Answer: <b>not</b> positive definite.</li>
     <li><b>[[8,&minus;6,2],[&minus;6,7,&minus;4],[2,&minus;4,3]]</b> &mdash; Jun&nbsp;23. Same test; here the minors are
-    8, 20 and 8, all positive, so it <b>is</b> positive definite. <b>Be ready for a &ldquo;yes&rdquo;.</b></li>
+    8, 20 and <b>0</b> (det&nbsp;=&nbsp;8&middot;5&nbsp;+&nbsp;6&middot;(&minus;10)&nbsp;+&nbsp;2&middot;10&nbsp;=&nbsp;0), so it is again
+    <b>not</b> positive definite &mdash; it is positive <i>semi</i>-definite (eigenvalues 0, 3, 15).
+    <b>Always compute the last minor; don&rsquo;t assume a &ldquo;yes&rdquo;.</b></li>
     <li><b>Given as a quadratic form</b> &mdash; Sep&nbsp;23 asked about
     3<i>x</i><sup>2</sup> + 5<i>y</i><sup>2</sup> + 3<i>z</i><sup>2</sup> &minus; 2<i>yz</i> + 2<i>zx</i> &minus; 2<i>xy</i>.
     Build the symmetric matrix first: the diagonal holds the squared coefficients, and the entry
