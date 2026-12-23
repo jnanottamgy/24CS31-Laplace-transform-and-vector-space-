@@ -17,8 +17,9 @@ def intro(H):
     w('<div class="sec">How to read a question page</div>')
     w(T("""<p>Every question has the same layout, so after two pages you will know where everything is:</p>
 <table class="key">
-<tr><td style="width:30%"><b>Header bar</b></td><td>The card number from the Prediction Sheet (for example <b>T1-07</b>), the topic, and three badges.</td></tr>
+<tr><td style="width:30%"><b>Header bar</b></td><td>The card number from the Prediction Sheet (for example <b>T1-07</b>), the topic, and on the right <b>how many marks the question carries</b>. Badges below it show the tier and the calculus level.</td></tr>
 <tr><td><b>Section &amp; Appeared in</b></td><td>Which slot on the paper it takes (for example <b>Q6b</b>), and every past paper it came from.</td></tr>
+<tr><td><b>Marks</b></td><td>The marks again, as <b>[7 Marks]</b> under the question the way the paper prints it, and a <b>Marks</b> line with its marks in every paper it appeared in. Some questions changed size between papers: T1-13 was 7 marks in Jun 23 but 4 in Mar 24.</td></tr>
 <tr><td><b>Marking scheme</b></td><td>A table of exactly what earns each mark. Every solution step carries a <b>+marks</b> chip matching this table, so you can see which lines on your answer sheet score.</td></tr>
 <tr><td><b>Where is the calculus?</b></td><td>A colour-coded box saying whether the question needs calculus, and if so, which step and how to do it from zero.</td></tr>
 <tr><td><b>Full solution</b></td><td>Numbered steps with nothing skipped.</td></tr>

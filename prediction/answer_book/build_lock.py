@@ -28,13 +28,7 @@ def _banner(H, cls, num, name, sub, box, index_rows):
 core.question, core.unit_banner = _capture, _banner   # patch before the unit modules import them
 import front
 
-SLOT = re.compile(r"(Apr|Jun|Sep|Mar)(?:\s|&nbsp;)+(23|24)(?:\s|&nbsp;)+(Q\d+[a-d]?(?:\((?:i|ii)\))?)")
-def slots(appeared):
-    out = []
-    for mo in SLOT.finditer(appeared):
-        s = f"{mo.group(1)} {mo.group(2)} {mo.group(3)}"
-        if s not in out: out.append(s)
-    return out
+slots = core.slots
 
 def harvest(modname):
     H = []
@@ -245,6 +239,36 @@ for U in UNITS:
             assert s in where and where[s][0] != t["id"], f"{t['id']}: {s} is not answered elsewhere"
             t["pointers"].append((s,) + where[s])
 
+# ------------------------------------------------------------------ marks for every slot of every topic
+CODE = re.compile(r"Q(\d+[a-d](?:\((?:i|ii)\))?)(?:\s*\((\d+)\))?")
+def parse_cell(paper, cell):
+    out = []
+    for mo in CODE.finditer(cell):
+        code = "Q" + mo.group(1)
+        mk = core.slot_marks(f"{paper} {code}")
+        assert not mo.group(2) or int(mo.group(2)) == mk, f"{paper} {cell}: sheet says {mo.group(2)}, pattern says {mk}"
+        out.append((code, mk))
+    return out
+def is_part(code):
+    return code.endswith(("(i)", "(ii)"))
+def cell_short(items):
+    return ", ".join(f"{c}{' ' if is_part(c) else '&nbsp;'}({mk})" for c, mk in items) or "&ndash;"
+def cell_long(items):
+    return "<br>".join(f'{c} &mdash; <b>{mk}&nbsp;marks</b>' + (' <span class="muted">(half of a 10)</span>' if is_part(c) else "")
+                       for c, mk in items) or '<span class="muted">not set</span>'
+def or_join(vals):
+    return " or ".join(str(v) for v in vals)
+for U in UNITS:
+    for t in U["topics"]:
+        t["parsed"] = [parse_cell(p, c) for p, c in zip(PAPERS, t["slots"])]
+        cur = sorted({mk for c, mk in t["parsed"][3]})
+        old = sorted({mk for cell in t["parsed"][:3] for c, mk in cell})
+        if cur:
+            t["comes"] = (or_join(cur), "in Mar 24, the current pattern",
+                          "" if old == cur else f"2023 papers: {or_join(old)}")
+        else:
+            t["comes"] = (or_join(old), "in the 2023 papers", "not set in Mar 24")
+
 N_TOPICS = sum(len(U["topics"]) for U in UNITS)
 N_LOCK = sum(t["v"] == "LOCK" for U in UNITS for t in U["topics"])
 N_VH = N_TOPICS - N_LOCK
@@ -261,7 +285,18 @@ CSS = core.CSS + r"""
 .thead .vd.vhi{box-shadow:0 0 0 1.6px #fff}
 .bdg.star{background:#f6cd4f;color:#3b2a00;border:1.3px solid #a87b00}
 .thead{border:2.2px solid var(--ac);border-radius:8px;margin:0 0 14px;page-break-inside:avoid;overflow:hidden}
-.thead .tt{background:var(--ac);color:#fff;padding:11px 16px 10px}
+.thead .tt{background:var(--ac);color:#fff;padding:11px 16px 10px;overflow:hidden}
+.thead .cf{float:right;background:#fff;color:var(--ac);border-radius:7px;padding:5px 12px 6px;margin:0 0 2px 14px;
+           text-align:center;min-width:104px;font-family:"DejaVu Sans",sans-serif}
+.cf .cfl{font-size:7.6pt;font-weight:700;letter-spacing:.9px}
+.cf .cfn{font-size:22pt;font-weight:700;line-height:1.05}
+.cf .cfs{font-size:7.1pt;color:#3a4252;line-height:1.25}
+.cfdemo{display:inline-block;background:#1d2433;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;
+        font-family:"DejaVu Sans",sans-serif;font-size:8.6pt}
+.mkdemo{display:inline-block;background:#fff;color:#1d2433;border:1.6px solid #1d2433;border-radius:6px;padding:0 9px;
+        font-weight:700;font-family:"DejaVu Sans",sans-serif;font-size:9.5pt}
+table.al td.w{font-size:8.6pt;width:37%}
+td.cfm{text-align:center;font-weight:700;color:var(--ac)}
 .thead .tid{display:inline-block;background:#fff;color:var(--ac);border-radius:5px;padding:0 9px;margin-right:9px;
             font-weight:700;font-size:12.5pt;font-family:"DejaVu Sans",sans-serif}
 .thead .tn{font-size:15pt;font-weight:700;line-height:1.3}
@@ -279,7 +314,7 @@ table.al td.c{white-space:nowrap;font-weight:700;color:var(--ac);font-family:"De
 table.qm{width:100%;border-collapse:collapse;font-size:8.5pt;margin:6px 0;table-layout:fixed}
 .vd.sm,.bdg.sm{font-size:7.2pt;padding:0 6px;margin:1px 2px 1px 0}
 table.qm th{background:#1d2433;color:#fff;padding:4px 6px;font-size:8.2pt;font-family:"DejaVu Sans",sans-serif;text-align:left}
-table.qm td{border-bottom:1px solid #dfe3ea;padding:1.3px 4px;vertical-align:middle;line-height:1.22;font-size:8.3pt}
+table.qm td{border-bottom:1px solid #dfe3ea;padding:1px 4px;vertical-align:middle;line-height:1.15;font-size:8.2pt}
 table.qm td.cb{white-space:nowrap}
 table.qm td.s{text-align:center}
 table.qm tr.uh td{color:#fff;font-weight:700;font-family:"DejaVu Sans",sans-serif;font-size:8.6pt;padding:3.5px 7px}
@@ -325,6 +360,12 @@ w(T("""<table class="key">
 <tr><td style="width:30%"><b>Topic header</b></td><td>The topic number (for example <b>II.3</b>), its verdict, and a
 strip showing the question slot it took in each of the four papers. Below that: the answers that follow, and which
 other topic it travels with in the same exam question.</td></tr>
+<tr><td><span class="cfdemo">COMES FOR 7 MARKS</span></td><td>In every topic header: how many marks the topic is
+worth in <b>Mar 24, the current pattern</b>, with the 2023 marks underneath when they were different. Each paper&rsquo;s
+slot in the strip shows its marks too.</td></tr>
+<tr><td><span class="mkdemo">7&nbsp;MARKS</span></td><td>On the right of every question&rsquo;s header bar: what that
+question carries. It is repeated as <b>[7 Marks]</b> under the question, as on the paper, and a <b>Marks</b> line gives
+its marks in every paper it appeared in (some changed size: T1-13 was 7 marks in Jun 23 but 4 in Mar 24).</td></tr>
 <tr><td><span class="bdg star">&#9733; LEARN THIS ONE FIRST</span></td><td>The most likely version: the one that has
 repeated with the same numbers, or the newest paper&rsquo;s version. Solid header bar.</td></tr>
 <tr><td><span class="bdg var">ALSO ASKED</span></td><td>The other papers&rsquo; versions of the
@@ -367,18 +408,20 @@ step from zero.</td></tr>
 # quick map: all 26 topics on one page
 w('<div class="brk"></div><div class="sec">Quick map &mdash; all ' + str(N_TOPICS) + ' topics, unit-wise</div>')
 w(T("""<p class="small">From the frequency table in section 3 of the Prediction Sheet. Each cell is the slot the topic took
-in that paper, marks in brackets. <b>Ans.</b> = past-paper questions answered in this book. <b>Calculus?</b>
+in that paper, <b>marks in brackets</b>; an (i)/(ii) part is half of a 10-mark 2023 question. <b>Comes for</b> = its marks
+in Mar 24, the current pattern (2023 marks, marked *, where Mar 24 did not set it). <b>Calculus?</b>
 <span class="bdg sm cnone">NONE</span> none &middot; <span class="bdg sm clite">LITE</span> table + algebra &middot;
 <span class="bdg sm cheavy">YES</span> real calculus. LOCK = all 4 papers &middot; VERY HIGH = 3 of 4.</p>"""))
-rows = ['<table class="qm"><tr><th style="width:5%">#</th><th style="width:32.5%">Topic</th><th style="width:11.5%">Verdict</th>'
+rows = ['<table class="qm"><tr><th style="width:5%">#</th><th style="width:29.5%">Topic</th><th style="width:11%">Verdict</th>'
         + "".join(f'<th style="width:8.5%;text-align:center">{p.replace(" ", "&nbsp;")}</th>' for p in PAPERS)
-        + '<th style="width:4%;text-align:center">Ans.</th><th style="width:13%">Calculus?</th></tr>']
+        + '<th style="width:8%;text-align:center;font-size:7.8pt">Comes<br>for</th><th style="width:12.5%">Calculus?</th></tr>']
 for U in UNITS:
     rows.append(f'<tr class="uh"><td colspan="9" style="background:{UCOL[U["cls"]]}">UNIT {U["num"]} &mdash; {U["name"]}</td></tr>')
     for t in U["topics"]:
         rows.append(f'<tr><td><b>{t["id"]}</b></td><td>{T(t["name"])}</td><td>{VTINY[t["v"]]}</td>'
-                    + "".join(f'<td class="s">{sl(s)}</td>' for s in t["slots"])
-                    + f'<td class="s"><b>{len(t["entries"])}</b></td><td class="cb">{calc_tiny(t["calcs"])}</td></tr>')
+                    + "".join(f'<td class="s">{cell_short(c)}</td>' for c in t["parsed"])
+                    + f'<td class="s"><b>{t["comes"][0]}</b>{"*" if not t["parsed"][3] else ""}</td>'
+                    + f'<td class="cb">{calc_tiny(t["calcs"])}</td></tr>')
 w("".join(rows) + "</table>")
 
 w('<div class="brk"></div><div class="sec">Three corrections to earlier material</div>')
@@ -446,33 +489,36 @@ for U in UNITS:
     ix = ['<table class="ix"><tr><th style="width:7%">Topic</th><th>LOCK and Very-high topics in this unit</th>'
           '<th style="width:15%">Verdict</th>'
           + "".join(f'<th style="width:8%;text-align:center">{p.replace(" ", "&nbsp;")}</th>' for p in PAPERS)
-          + '<th style="width:5%;text-align:center">Ans.</th></tr>']
+          + '<th style="width:8%;text-align:center">Comes for</th><th style="width:5%;text-align:center">Ans.</th></tr>']
     for t in U["topics"]:
         ix.append(f'<tr><td><b>{t["id"]}</b></td><td>{T(t["name"])}<br>{calc_badges(t["calcs"])}</td>'
-                  f'<td>{VSHORT[t["v"]]}</td>' + "".join(f'<td style="text-align:center">{sl(s)}</td>' for s in t["slots"])
+                  f'<td>{VSHORT[t["v"]]}</td>' + "".join(f'<td style="text-align:center">{cell_short(c)}</td>' for c in t["parsed"])
+                  + f'<td class="cfm">{t["comes"][0]}{"*" if not t["parsed"][3] else ""} marks</td>'
                   + f'<td style="text-align:center"><b>{len(t["entries"])}</b></td></tr>')
     w("".join(ix) + "</table>")
     w(f'<div class="miss"><b>Not in this book</b> (rated Medium, Low or New in the Prediction Sheet; every one is answered '
       f'in the full Answer Book): {T(U["missing"])}</div>')
 
     for t in U["topics"]:
+        head, src, extra = t["comes"]
         w('<div class="brk"></div><div class="thead"><div class="tt">'
+          f'<div class="cf"><div class="cfl">COMES FOR</div><div class="cfn">{head}</div><div class="cfl">MARKS</div>'
+          f'<div class="cfs">{src}</div>' + (f'<div class="cfs">{extra}</div>' if extra else '') + '</div>'
           f'<span class="tid">{t["id"]}</span><span class="tn">{T(t["name"])}</span>'
           f'<div class="tv">{VERD[t["v"]]}{calc_badges(t["calcs"])}</div></div><div class="tb">')
         w('<table class="sl"><tr>' + "".join(f"<th>{p}</th>" for p in PAPERS) + "</tr><tr>"
-          + "".join(f"<td>{s}</td>" for s in t["slots"]) + "</tr></table>")
+          + "".join(f"<td>{cell_long(c)}</td>" for c in t["parsed"]) + "</tr></table>")
         al = []
         for k, b in enumerate(t["entries"], 1):
             mt = b["meta"]
             al.append(f'<tr><td style="width:4%"><b>{k}</b></td><td class="c" style="width:13%">{mt["card"]}</td>'
-                      f'<td>{mt["title"]}</td><td style="white-space:nowrap">{" &middot; ".join(nb(s) for s in b["slots"])}</td>'
-                      f'<td style="white-space:nowrap;text-align:right">{mt["marks"]}&nbsp;marks</td></tr>')
+                      f'<td>{mt["title"]}</td><td class="w">{core.worth(b["slots"], mt["marks"])}</td></tr>')
         w(f'<b class="k">Answered below ({len(t["entries"])}):</b><table class="al">' + "".join(al) + "</table>")
         if t.get("law"): w(f'<div style="margin-top:6px"><b class="k">Travels with:</b> {T(t["law"])}</div>')
         if t.get("note"): w(f'<div style="margin-top:4px"><b class="k">Note:</b> {T(t["note"])}</div>')
         if t["pointers"]:
             w('<div class="ptr"><b class="k">Also part of this topic, answered once under another topic:</b><ul>'
-              + "".join(f"<li><b>{nb(s)}</b> &rarr; see <b>{tid}</b> ({card})</li>" for s, tid, card in t["pointers"])
+              + "".join(f"<li><b>{nb(s)}</b> ({core.slot_marks(s)} marks) &rarr; see <b>{tid}</b> ({card})</li>" for s, tid, card in t["pointers"])
               + "</ul></div>")
         w("</div></div>")
         for k, b in enumerate(t["entries"]):

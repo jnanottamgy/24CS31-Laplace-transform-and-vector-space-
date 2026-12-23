@@ -181,6 +181,10 @@ table.ix tr:nth-child(even) td{background:#fafbfd}
              font-size:11pt;font-weight:700;font-family:"DejaVu Sans",sans-serif}
 .qhead.vh .card{background:var(--ac);color:#fff}
 .qhead .qt{font-size:13.3pt;font-weight:700}
+.qhead .mkr{float:right;background:#fff;color:var(--ac);border-radius:6px;padding:2px 11px;margin:0 0 2px 12px;
+            font-size:12.5pt;font-weight:700;font-family:"DejaVu Sans",sans-serif;white-space:nowrap}
+.qhead.vh .mkr{background:var(--ac);color:#fff}
+.qbox .qmk{text-align:right;font-weight:700;color:var(--ac);font-family:"DejaVu Sans",sans-serif;font-size:9.6pt;margin-top:5px}
 .qmeta{background:var(--lt);border:1.6px solid var(--ac);border-top:none;border-radius:0 0 6px 6px;padding:7px 15px 6px;
        margin-bottom:13px;font-size:9.3pt}
 .qmeta .row{margin-top:2px}
@@ -253,10 +257,48 @@ CALC_DEFAULT = {
          "everything you write is algebra.",
  'heavy': "This question needs real calculus. The box below shows exactly which step, and how to do it from zero."}
 
+# ---------------------------------------------------------------- marks of every question slot
+# From the four papers (Prediction Sheet section 11).
+# 2023 papers: Q1-Q6 are a(6) + b(7) + c(7); Q7-Q10 are a(10) + b(10).
+# Mar 24 (the current pattern): Q1-Q4 a(2) + b(4) + c(7) + d(7); Q5-Q7 a(6) + b(7) + c(7);
+# Q8 a(10) + b(10); Q9-Q10 a(5) + b(5) + c(10).
+_P23 = {f"Q{q}{p}": mk for q in range(1, 7) for p, mk in zip("abc", (6, 7, 7))}
+_P23.update({f"Q{q}{p}": 10 for q in range(7, 11) for p in "ab"})
+_P24 = {f"Q{q}{p}": mk for q in range(1, 5) for p, mk in zip("abcd", (2, 4, 7, 7))}
+_P24.update({f"Q{q}{p}": mk for q in range(5, 8) for p, mk in zip("abc", (6, 7, 7))})
+_P24.update({"Q8a": 10, "Q8b": 10})
+_P24.update({f"Q{q}{p}": mk for q in (9, 10) for p, mk in zip("abc", (5, 5, 10))})
+PATTERN = {"Apr 23": _P23, "Jun 23": _P23, "Sep 23": _P23, "Mar 24": _P24}
+
+SLOT = re.compile(r"(Apr|Jun|Sep|Mar)(?:\s|&nbsp;)+(23|24)(?:\s|&nbsp;)+(Q\d+[a-d]?(?:\((?:i|ii)\))?)")
+def slots(text):
+    """every paper slot named in a text, e.g. ['Apr 23 Q2b', 'Mar 24 Q1c']"""
+    out = []
+    for mo in SLOT.finditer(text):
+        s = f"{mo.group(1)} {mo.group(2)} {mo.group(3)}"
+        if s not in out: out.append(s)
+    return out
+
+def slot_marks(slot):
+    """'Mar 24 Q1b' -> 4.  A 2023 (i)/(ii) part is counted as half of its 10-mark question."""
+    paper, q = slot[:6], slot[7:]
+    mk = PATTERN[paper][q.split("(")[0]]
+    return mk // 2 if q.endswith(("(i)", "(ii)")) else mk
+
+def worth(slot_list, marks=None):
+    """'7 marks: Apr 23 Q2b, Mar 24 Q1c', grouped by marks; with no slots, just the marks"""
+    if not slot_list: return f"<b>{marks} marks</b>"
+    groups = {}
+    for s in slot_list: groups.setdefault(slot_marks(s), []).append(s.replace(" ", "&nbsp;"))
+    out = " &nbsp;&middot;&nbsp; ".join(f"<b>{mk} marks</b> in {', '.join(v)}" for mk, v in groups.items())
+    if any(s.endswith(("(i)", "(ii)")) for s in slot_list):
+        out += ' <span class="muted">(an (i)/(ii) part is half of a 10-mark 2023 question)</span>'
+    return out
+
 def badges(tier, calc, marks, variant=False):
     tc, tt = TIER[tier]; cc, ct = CALC[calc]
     v = '<span class="bdg var">VARIANT</span>' if variant else ''
-    return f'{v}<span class="bdg {tc}">{tt}</span><span class="bdg {cc}">{ct}</span><span class="bdg mk">{marks} MARKS</span>'
+    return f'{v}<span class="bdg {tc}">{tt}</span><span class="bdg {cc}">{ct}</span>'
 
 def question(H, *, card, tier, calc, marks, section, appeared, title, q, scheme, steps, answer,
              need=None, calcnote=None, watch=None, variant=False, newpage=True, intro=None):
@@ -266,11 +308,16 @@ def question(H, *, card, tier, calc, marks, section, appeared, title, q, scheme,
     w = H.append
     if newpage and not variant: w('<div class="brk"></div>')
     w('<div class="avoid">')
-    w(f'<div class="qhead{" vh" if variant else ""}"><span class="card">{card}</span><span class="qt">{title}</span></div>')
+    sl = slots(appeared)
+    assert not sl or marks in {slot_marks(x) for x in sl}, f"{card} {title}: {marks} marks matches none of {sl}"
+    w(f'<div class="qhead{" vh" if variant else ""}"><span class="mkr">{marks}&nbsp;MARKS</span>'
+      f'<span class="card">{card}</span><span class="qt">{title}</span></div>')
     w(f'<div class="qmeta"><div>{badges(tier, calc, marks, variant)}</div>'
-      f'<div class="row"><b>Section:</b> {section} &nbsp;&middot;&nbsp; <b>Appeared in:</b> {appeared}</div></div></div>')
+      f'<div class="row"><b>Section:</b> {section} &nbsp;&middot;&nbsp; <b>Appeared in:</b> {appeared}</div>'
+      f'<div class="row"><b>Marks:</b> {worth(sl, marks)}</div></div></div>')
     if intro: w(f'<div class="note" style="margin-bottom:6px">{intro}</div>')
-    w('<div class="lbl">The question</div>'); w(f'<div class="qbox">{q}</div>')
+    w('<div class="lbl">The question</div>')
+    w(f'<div class="qbox">{q}<div class="qmk">[{marks} Marks]</div></div>')
     w('<div class="lbl">Marking scheme &mdash; where the marks are</div>')
     rows = "".join(f'<tr><td class="n">{i}</td><td>{t}</td><td class="mm">{mk}</td></tr>' for i, (t, mk) in enumerate(scheme, 1))
     w(f'<table class="ms"><tr><th style="width:6%">#</th><th>What the examiner looks for</th><th style="width:11%;text-align:center">Marks</th></tr>'
